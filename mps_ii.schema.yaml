@@ -1,0 +1,189 @@
+# License: GNU GPL v3.0 (or later; if applicable)
+schema:
+  schema_id: mps_ii
+  name: 國音二式
+  author:
+    - sls1005
+  version: "0.1"
+  description: |
+    An input schema based on the Mandarin Phonetic Symbols II.
+  dependencies:
+    - terra_pinyin
+
+switches:
+  - name: ascii_mode
+    states: [中文, 西文]
+  - name: full_shape
+    states: [半形, 全形]
+  - options: [zh_hant, zh_hans, zh_hant_tw, zh_hant_hk]
+    states: [傳統字, 簡化字, 臺灣字形, 香港字形]
+
+engine:
+  processors:
+    - ascii_composer
+    - speller
+    - punctuator
+    - selector
+    - navigator
+    - express_editor
+  segmentors:
+    - ascii_segmentor
+    - abc_segmentor
+    - punct_segmentor
+    - fallback_segmentor
+  translators:
+    - echo_translator
+    - punct_translator
+    - script_translator
+  filters:
+    - simplifier@zh_hans
+    - simplifier@zh_hant_hk
+    - simplifier@zh_hant_tw
+    - uniquifier
+
+speller:
+  alphabet:
+    __include: terra_pinyin.schema:/speller/alphabet
+  initials:
+    __include: terra_pinyin.schema:/speller/initials
+  algebra:
+    __include: terra_pinyin.schema:/speller/algebra
+    __append: # line order matters
+      - xform/iu/iou/
+      #- xform/v/iu/
+      - derive/v/iu/
+      - xform/chi/chr/
+      - xform/shi/shr/
+      #- xform/zhi/jr/
+      - derive/zhi/jr/
+      - derive/jr/zhr/ # nonstandard
+      #- xform/^ri/r/
+      - derive/^ri/r/
+      - xform/ju/jiu/
+      #- xform/zh/j/
+      - derive/zh/j/
+      - derive/([qx])u/$1iu/
+      #- xform/q/ch/
+      - derive/q(v|iu?)/ch$1/
+      #- xform/x/sh/
+      - derive/x/sh/
+      #- xform/zi/tz/
+      - derive/zi/tz/
+      #- xform/z([^ih])/tz$1/
+      - derive/^z([^ih])/tz$1/
+      #- xform/ci/tsz/
+      - derive/ci/tsz/
+      #- xform/c([^ih])/ts$1/
+      - derive/c([^ih])/ts$1/
+      #- xform/si/sz/
+      - derive/si/sz/
+      #- xform/ui/uei/
+      - derive/ui/uei/
+      #- xform/ao/au/
+      - derive/ao/au/
+      #- xform/ong([^a-z])/ung$1/
+      - derive/ong([^a-z])/ung$1/
+
+translator:
+  dictionary: terra_pinyin
+  prism: mps_ii
+  preedit_format:
+    - xlit/v/ü/
+  comment_format:
+    - xform/chi/chr/
+    - xform/iu/iou/
+    - xform/v/iu/
+    - xform/shi/shr/
+    - xform/zhi/jr/
+    - xform/^ri/r/
+    - xform/([jqx])u/$1iu/
+    - xform/zh/j/
+    - xform/q/ch/
+    - xform/x/sh/
+    - xform/zi/tz/
+    - xform/^z([^ih])/tz$1/
+    - xform/ci/tsz/
+    - xform/c([^ih])/ts$1/
+    - xform/si/sz/
+    - xform/ui/uei/
+    - xform/ao/au/
+    - xform/ong([^a-z])/ung$1/
+    - xform/([a-z]+)5/$1/
+    - xform/z1/z̄/
+    - xform/z2/ź/
+    - xform/z3/ž/
+    - xform/z4/z̀/
+    - xform/(^|[jh])r1/$1r̄/
+    - xform/(^|[jh])r2/$1ŕ/
+    - xform/(^|[jh])r3/$1ř/
+    - xform/(^|[jh])r4/$1r̀/
+    - xform/([^ae])i([^aeou]*)1/$1ī$2/
+    - xform/([^ae])i([^aeou]*)2/$1í$2/
+    - xform/([^ae])i([^aeou]*)3/$1ǐ$2/
+    - xform/([^ae])i([^aeou]*)4/$1ì$2/
+    - xform/v([^e]*)1/ǖ$1/
+    - xform/v([^e]*)2/ǘ$1/
+    - xform/v([^e]*)3/ǚ$1/
+    - xform/v([^e]*)4/ǜ$1/
+    - xlit/v/ü/
+    - xform/([^ao])u([^aeio]*)1/$1ū$2/
+    - xform/([^ao])u([^aeio]*)2/$1ú$2/
+    - xform/([^ao])u([^aeio]*)3/$1ǔ$2/
+    - xform/([^ao])u([^aeio]*)4/$1ù$2/
+    - xform/([^a])o([a-z]*)1/$1ō$2/
+    - xform/([^a])o([a-z]*)2/$1ó$2/
+    - xform/([^a])o([a-z]*)3/$1ǒ$2/
+    - xform/([^a])o([a-z]*)4/$1ò$2/
+    - xform/a([a-z]*)1/ā$1/
+    - xform/a([a-z]*)2/á$1/
+    - xform/a([a-z]*)3/ǎ$1/
+    - xform/a([a-z]*)4/à$1/
+    - xform/e([a-z]*)1/ē$1/
+    - xform/e([a-z]*)2/é$1/
+    - xform/e([a-z]*)3/ě$1/
+    - xform/e([a-z]*)4/è$1/
+  spelling_hints: 3
+
+punctuator:
+  import_preset: default
+  full_shape:
+    ' ' : {commit: ' '}
+    "'": ['‘’', '「」']
+    '"' : ['“”', '『』']
+    '[' : ['「', '『', '［', '【']
+    ']' : ['」', '』', '］', '】']
+    '{' : ['〈', '《', '｛']
+    '}' : ['〉', '》', '｝']
+    '`' : [、, ｀, '·', '・', '…']
+    '+' : [＋, ±]
+    '=' : [＝, '=', ≠, ≈, ≒, ≡]
+    '^' : [＾, Δ, △]
+
+  half_shape":
+    ' ' : {commit: ' '}
+    "'" : {commit: "'"}
+    '"' : {commit: '"'}
+    '[' : ['[', '｢']
+    ']' : [']', '｣']
+    '{' : '{'
+    '}' : '}'
+    '`' : ['`', '､', '·', '…']
+    '^' : '^'
+
+zh_hans:
+  option_name: zh_hans
+  opencc_config: t2s.json
+  tags: [abc]
+  tips: none
+
+zh_hant_hk:
+  option_name: zh_hant_hk
+  opencc_config: t2hk.json
+  tags: [abc]
+  tips: none
+
+zh_hant_tw:
+  option_name: zh_hant_tw
+  opencc_config: t2tw.json
+  tags: [abc]
+  tips: none
